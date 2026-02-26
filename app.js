@@ -1,102 +1,128 @@
-// app.js
-class GitHubPortfolio {
+// wallhaven-api/app.js - Pixel Art por defecto + Paginación
+class WallhavenApp {
     constructor() {
-        // Cambia por tu usuario GitHub. Para pruebas: 'microsoft' o 'google'
-        this.username = 'Javier-HF'; 
-        this.baseUrl = 'https://api.github.com/users';
+        this.apiKey = 'npwNPr7G6BqpQTcnKwywjXz1FQPit6H8';
+        this.baseUrl = 'https://wallhaven.cc/api/v1';
+        this.proxyUrl = 'https://api.allorigins.win/raw?url=';
+        this.currentQuery = 'pixel art';
+        this.currentPage = 1;
         this.init();
     }
 
-    async init() {
+    init() {
+        this.bindEvents();
+        this.search(); // Pixel art por defecto
+    }
+
+    bindEvents() {
+        document.getElementById('searchBtn').addEventListener('click', () => this.search());
+        document.getElementById('searchInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') this.search();
+        });
+    }
+
+    async search(page = 1) {
+        this.currentPage = page;
+        document.getElementById('gallery').innerHTML = '<p>Cargando...</p>';
+        
+        const url = `${this.baseUrl}/search?q=${encodeURIComponent(this.currentQuery)}&page=${page}&purity=100&sorting=relevance`;
+        const fullUrl = `${this.proxyUrl}${encodeURIComponent(url)}&apikey=${this.apiKey}`;
+
         try {
-            await Promise.all([
-                this.loadProfile(),
-                this.loadRepos(),
-                this.loadFollowers()
-            ]);
-            this.removeLoading();
+            const response = await fetch(fullUrl);
+            const data = await response.json();
+            
+            if (data.data?.length > 0) {
+                this.renderGallery(data.data);
+                this.renderPagination(data.meta?.last_page || 50);
+            } else {
+                document.getElementById('gallery').innerHTML = '<p>No hay resultados.</p>';
+            }
         } catch (error) {
-            console.error('Error cargando datos:', error);
-            document.body.innerHTML = '<div style="text-align:center;padding:50px;"><h2>Error de conexión</h2><p>Verifica tu conexión o prueba con otro usuario.</p></div>';
+            console.error(error);
+            document.getElementById('gallery').innerHTML = '<p>Error de conexión.</p>';
         }
     }
 
-    async apiCall(endpoint) {
-        const response = await fetch(endpoint);
-        if (!response.ok) {
-            throw new Error(`HTTP ${response.status}: ${response.statusText}`);
-        }
-        return await response.json();
-    }
-
-    async loadProfile() {
-        const data = await this.apiCall(`${this.baseUrl}/${this.username}`);
+    renderGallery(wallpapers) {
+        const gallery = document.getElementById('gallery');
+        gallery.innerHTML = wallpapers.map(wp => `
+            <div class="wallpaper-card" data-id="${wp.id}">
+                <img src="${wp.thumbs.small}" alt="Wallpaper">
+                <p>${wp.width}x${wp.height}</p>
+            </div>
+        `).join('');
         
-        document.getElementById('avatar').src = data.avatar_url;
-        document.getElementById('avatar').alt = `${data.login} avatar`;
-        document.getElementById('name').textContent = data.name || data.login;
-        document.getElementById('bio').textContent = data.bio || 'No hay biografía disponible.';
-        document.getElementById('location').textContent = data.location || 'Ubicación no especificada';
-        document.getElementById('profile-link').href = data.html_url;
-    }
-
-    async loadRepos() {
-        // Endpoint con parámetros obligatorios: sort=updated, per_page=6, type=owner, direction=desc
-        const params = new URLSearchParams({
-            sort: 'updated',
-            per_page: 6,
-            type: 'owner',
-            direction: 'desc'
+        // Event listeners para detalles
+        document.querySelectorAll('.wallpaper-card').forEach(card => {
+            card.addEventListener('click', () => this.showDetail(card.dataset.id));
         });
+    }
+
+    renderPagination(totalPages) {
+        const pagination = document.getElementById('pagination');
+        let pages = '';
+        const maxVisible = 5;
+        const start = Math.max(1, this.currentPage - 2);
+        const end = Math.min(totalPages, start + maxVisible - 1);
+
+        pages += `<button class="page-btn" ${this.currentPage === 1 ? 'disabled' : ''} onclick="app.changePage(${Math.max(1, this.currentPage - 1)})">←</button>`;
         
-        const data = await this.apiCall(`${this.baseUrl}/${this.username}/repos?${params}`);
+        for (let i = start; i <= end; i++) {
+            pages += `<button class="page-btn ${i === this.currentPage ? 'active' : ''}" onclick="app.changePage(${i})">${i}</button>`;
+        }
         
-        const container = document.getElementById('repos-list');
-        data.forEach(repo => {
-            const card = document.createElement('div');
-            card.className = 'repo-card';
-            card.innerHTML = `
-                <h4><a href="${repo.html_url}" target="_blank">${repo.name}</a></h4>
-                <p>${repo.description || 'Sin descripción'}</p>
-                <div class="repo-stats">
-                    <span>⭐ ${repo.stargazers_count}</span>
-                    <span> ${repo.forks_count}</span>
-                    <span> ${repo.language || 'N/A'}</span>
+        pages += `<button class="page-btn" ${this.currentPage === totalPages ? 'disabled' : ''} onclick="app.changePage(${Math.min(totalPages, this.currentPage + 1)})">→</button>`;
+        pagination.innerHTML = pages;
+    }
+
+    changePage(page) {
+        this.search(page);
+    }
+
+    async showDetail(id) {
+        const modal = document.getElementById('detailModal');
+        const content = document.getElementById('detailContent');
+        content.innerHTML = '<p>Cargando...</p>';
+        modal.style.display = 'flex';
+
+        const url = `${this.baseUrl}/w/${id}`;
+        const fullUrl = `${this.proxyUrl}${encodeURIComponent(url)}&apikey=${this.apiKey}`;
+
+        try {
+            const response = await fetch(fullUrl);
+            const data = await response.json();
+            const wp = data.data;
+
+            content.innerHTML = `
+                <span class="close">&times;</span>
+                <img src="${wp.path}" alt="Wallpaper">
+                <h3>${wp.width}x${wp.height} | ${this.formatFileSize(wp.file_size)}</h3>
+                <h4>Tags:</h4>
+                <ul>${wp.tags.map(tag => `<li>${tag.name}</li>`).join('')}</ul>
+                <h4>Colores:</h4>
+                <div class="color-palette">
+                    ${wp.colors.map(color => `<div class="color-swatch" style="background-color:${color};"></div>`).join('')}
                 </div>
-                ${repo.updated_at ? `<small>Actualizado: ${new Date(repo.updated_at).toLocaleDateString('es-ES')}</small>` : ''}
+                <a href="${wp.path}" target="_blank" class="download-btn">Descargar</a>
             `;
-            container.appendChild(card);
-        });
+            
+            document.querySelector('.close').onclick = () => modal.style.display = 'none';
+        } catch (error) {
+            content.innerHTML = '<p>Error al cargar detalles.</p>';
+        }
     }
 
-    async loadFollowers() {
-        // Endpoint followers, limit 5 implícito por per_page
-        const params = new URLSearchParams({ per_page: 5 });
-        const data = await this.apiCall(`${this.baseUrl}/${this.username}/followers?${params}`);
-        
-        const container = document.getElementById('followers-list');
-        data.forEach(follower => {
-            const avatar = document.createElement('img');
-            avatar.src = follower.avatar_url;
-            avatar.alt = `${follower.login} avatar`;
-            avatar.title = `@${follower.login}`;
-            avatar.className = 'follower-avatar';
-            container.appendChild(avatar);
-        });
-
-        // Mostrar total de seguidores
-        const totalFollowers = document.querySelector('#community-section p');
-        totalFollowers.innerHTML = `<strong>${data.length}+</strong> seguidores activos`;
-    }
-
-    removeLoading() {
-        document.querySelectorAll('.loading').forEach(el => {
-            el.classList.remove('loading');
-        });
+    formatFileSize(bytes) {
+        if (bytes === 0) return '0 Bytes';
+        const k = 1024;
+        const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+        const i = Math.floor(Math.log(bytes) / Math.log(k));
+        return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
     }
 }
 
-// Inicializar al cargar DOM
+let app; // Global para paginación
 document.addEventListener('DOMContentLoaded', () => {
-    new GitHubPortfolio();
+    app = new WallhavenApp();
 });
