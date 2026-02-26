@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GitHub API</title>
+    <script src="app.js" defer></script>
+    <link rel="stylesheet" href="styleDef.css">
+
+</head>
+<body>
+    <div id="app">
+        <header id="profile-section" class="loading">
+            <div class="profile-container">
+                <img id="avatar" src="" alt="Avatar" class="avatar">
+                <div class="profile-info">
+                    <h1 id="name"></h1>
+                    <p id="bio"></p>
+                    <p id="location"></p>
+                    <a id="profile-link" href="#" target="_blank" class="github-link">Ver Perfil GitHub</a>
+                </div>
+            </div>
+        </header>
+
+        <main>
+            <section id="repos-section" class="loading">
+                <h2>Mis Mejores Proyectos</h2>
+                <div id="repos-list" class="repos-grid"></div>
+            </section>
+
+            <aside id="community-section" class="loading">
+                <h3>Mi Comunidad</h3>
+                <p>Seguidores activos:</p>
+                <div id="followers-list" class="followers-grid"></div>
+            </aside>
+        </main>
+    </div>
+</body>
+</html>

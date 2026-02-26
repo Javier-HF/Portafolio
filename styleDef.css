@@ -1,0 +1,123 @@
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: #2c3e50;
+    color: white;
+    line-height: 1.6;
+}
+
+header {
+    background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+    padding: 2rem;
+    border-bottom: 4px solid #dc143c;
+    text-align: center;
+}
+
+.profile-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+}
+
+.avatar {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    border: 4px solid #dc143c;
+}
+
+.profile-info h1 { 
+    font-size: 2.5rem; 
+    background: linear-gradient(45deg, white, #f8f9fa);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.profile-info p { font-size: 1.1rem; opacity: 0.9; }
+
+.github-link {
+    background: #dc143c;
+    color: white;
+    padding: 0.8rem 1.5rem;
+    text-decoration: none;
+    border-radius: 25px;
+    font-weight: 600;
+    transition: all 0.3s;
+}
+
+main {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 2rem;
+}
+
+/* PROYECTOS - 3x2 GRID */
+#repos-section h2 {
+    text-align: center;
+    margin-bottom: 2rem;
+    color: #dc143c;
+    font-size: 2rem;
+}
+
+.repos-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem;
+    margin-bottom: 3rem;
+}
+
+.repo-card {
+    background: #dc143c;
+    padding: 1.5rem;
+    border-radius: 12px;
+    box-shadow: 0 8px 32px rgba(220, 20, 60, 0.3);
+    transition: all 0.3s;
+    border: 1px solid #e74c3c;
+}
+
+.repo-card:hover { transform: translateY(-5px); }
+
+.repo-card h4 a {
+    color: white;
+    text-decoration: none;
+    font-size: 1.2rem;
+}
+
+/* COMUNIDAD ABAJO */
+#community-section {
+    text-align: center;
+    padding: 2rem;
+    background: rgba(220, 20, 60, 0.1);
+    border-radius: 12px;
+    border: 1px solid rgba(220, 20, 60, 0.3);
+}
+
+#community-section h3 {
+    color: #dc143c;
+    font-size: 1.5rem;
+    margin-bottom: 1rem;
+}
+
+.followers-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    justify-content: center;
+    max-width: 300px;
+    margin: 0 auto;
+}
+
+.follower-avatar {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    border: 3px solid #dc143c;
+}
+
+@media (max-width: 768px) {
+    .repos-grid { grid-template-columns: 1fr; }
+}
